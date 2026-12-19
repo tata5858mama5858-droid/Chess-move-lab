@@ -174,7 +174,7 @@ const server = http.createServer(async (req, res) => {
       const html = await readFile(path.join(__dirname, 'index.html'));
       res.writeHead(200, {
         'content-type': 'text/html; charset=utf-8',
-        'content-length': html.length,
+        'content-length': Buffer.byteLength(html, 'utf8'),
         'cache-control': 'no-cache',
         'x-content-type-options': 'nosniff'
       });
