@@ -14,6 +14,9 @@ button,select{font:inherit}button{cursor:pointer}button:disabled,select:disabled
 .rightcol{display:grid;gap:16px}.card{padding:17px}.card-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.card-title h2{margin:0;font-size:13px;letter-spacing:.12em;text-transform:uppercase}.muted{color:var(--muted)}.classification{display:grid;grid-template-columns:92px 1fr;gap:14px;align-items:center;min-height:110px}.class-symbol{width:86px;height:86px;display:grid;place-items:center;border:1px solid #56496c;border-radius:16px;background:#262130;color:var(--accent);font:700 35px Georgia,serif}.class-name{font-size:21px;font-weight:700;margin-bottom:3px}.class-desc{font-size:12px;color:#b7b6bf}.class-meta{font-size:11px;color:var(--muted);margin-top:8px}.eval-row{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--muted);margin:14px 0 7px}.eval-track{height:8px;background:#292c34;border-radius:99px;overflow:hidden}.eval-fill{height:100%;width:50%;background:linear-gradient(90deg,#8170a8,#c5b3e8);border-radius:99px;transition:width .25s}.move-list{display:grid;gap:6px;max-height:230px;overflow:auto;padding-right:3px}.move-item{display:grid;grid-template-columns:24px 1fr auto;align-items:center;gap:8px;padding:8px 9px;border:1px solid #2d3038;background:#1a1c22;border-radius:9px;font-size:12px}.move-item .n{color:#747783;font-variant-numeric:tabular-nums}.move-item .san{font-family:Consolas,monospace}.tag{min-width:34px;text-align:center;font:700 12px Consolas,monospace;padding:3px 6px;border-radius:6px;background:#292b34;color:#ddd}.tag.brilliant,.tag.great{color:#b4a0ff;background:#302843}.tag.blunder,.tag.mistake{color:#f09a91;background:#382426}.tag.best,.tag.excellent,.tag.good{color:#9ed29d;background:#233128}.tag.book{color:#ddc18d;background:#342f22}.tag.inaccuracy,.tag.miss{color:#e8c879;background:#393321}.tag.forced{color:#bfc3ca;background:#2c3038}.empty{padding:15px;text-align:center;border:1px dashed #383b45;border-radius:9px;color:#858995;font-size:12px}.reference{width:100%;height:auto;display:block;border-radius:10px;border:1px solid #353842;background:#fff}.legend{display:grid;grid-template-columns:1fr 1fr;gap:9px 14px}.legend-item{display:grid;grid-template-columns:34px 1fr;gap:8px;align-items:start;font-size:11px;color:#b7b8c0}.legend-code{font:700 12px Consolas,monospace;color:var(--accent);background:#292531;border:1px solid #3e374b;border-radius:6px;text-align:center;padding:4px 2px}.legend-item strong{display:block;color:#e8e5e0;font-size:12px;margin-bottom:1px}.note{font-size:11px;line-height:1.55;color:#8f929d;margin:12px 0 0}.footer{text-align:center;color:#696d78;font-size:10px;letter-spacing:.08em;margin-top:20px}
 @media(max-width:950px){.layout{grid-template-columns:1fr;max-width:680px;margin:auto}.rightcol{grid-template-columns:1fr 1fr}.rightcol .wide{grid-column:1/-1}}
 @media(max-width:600px){.shell{padding:14px 11px 28px}.topbar{margin-bottom:14px}.engine-pill{font-size:10px;padding:7px 9px}.board-card{padding:11px}.rightcol{grid-template-columns:1fr}.rightcol .wide{grid-column:auto}.class-symbol{width:72px;height:72px;font-size:29px}.classification{grid-template-columns:78px 1fr}.class-name{font-size:18px}.legend{grid-template-columns:1fr 1fr}.piece{font-size:clamp(27px,9vw,44px)}}
+
+.analysis-marker{position:absolute;top:3px;right:3px;z-index:5;min-width:17px;padding:3px 4px;border:1px solid #ffffff88;border-radius:5px;background:#17191f;color:#fff;text-align:center;font:700 11px/1.1 Consolas,monospace;pointer-events:none;box-shadow:0 2px 5px #0008}
+.analysis-marker.brilliant{background:#087f70}.analysis-marker.great{background:#397caa}.analysis-marker.tricky{background:#7655a8}.analysis-marker.best,.analysis-marker.excellent{background:#579b48}.analysis-marker.good{background:#66804c}.analysis-marker.blunder{background:#bd4444}.analysis-marker.mistake{background:#b96c37}.analysis-marker.inaccuracy,.analysis-marker.miss{background:#a98a24}.analysis-marker.book{background:#ac8058}.analysis-marker.forced{background:#59616d}
 </style>
 </head>
 <body>
@@ -181,9 +184,20 @@ function drawBoard(){
     if(selected===square) el.classList.add('selected');
     if(lastMove && (lastMove.from===square||lastMove.to===square)) el.classList.add('last');
     const targetMove=targets.find(m=>m.to===square);
-    if(targetMove) el.classList.add('target',targetMove.captured?'capture':'');
+    if(targetMove) {
+      el.classList.add('target');
+      if(targetMove.captured) el.classList.add('capture');
+    }
     el.setAttribute('aria-label',square+(piece?' '+(piece.color==='w'?'white ':'black ')+piece.type:''));
     if(piece){const span=document.createElement('span');span.className='piece '+(piece.color==='w'?'white':'black');span.textContent=PIECES[piece.color][piece.type];el.appendChild(span);}
+    const annotation=historyRows.slice().reverse().find(row=>row.to===square && row.color===piece?.color && row.piece===piece?.type);
+    if(annotation){
+      const badge=document.createElement('span');
+      badge.className='analysis-marker '+annotation.name.toLowerCase();
+      badge.textContent=annotation.symbol;
+      badge.title=annotation.name+' — '+annotation.loss.toFixed(2)+' EP lost';
+      el.appendChild(badge);
+    }
     if(c===0){const rank=document.createElement('span');rank.className='coord rank';rank.textContent=8-r;el.appendChild(rank);}
     if(r===7){const file=document.createElement('span');file.className='coord file';file.textContent='abcdefgh'[c];el.appendChild(file);}
     el.addEventListener('click',()=>onSquareClick(square)); boardEl.appendChild(el);
@@ -293,7 +307,7 @@ async function playHumanMove(from,to){
   try{
     const afterHuman=await analyze(chess.fen());
     const humanClass=classifyMove({move:moved,pre:before,post:afterHuman,legalBefore,afterFen:chess.fen(),priorHistory,missedChance:lastBotLoss});
-    historyRows.push({side:'You',san:moved.san,name:humanClass.name,symbol:humanClass.symbol,loss:humanClass.loss});
+    historyRows.push({side:'You',san:moved.san,name:humanClass.name,symbol:humanClass.symbol,loss:humanClass.loss,to:moved.to,color:moved.color,piece:moved.piece});
     uciHistory.push(humanUci);
     updateLatest(humanClass,'Your',humanClass.afterEval); renderHistory(); drawBoard();
     if(finishStatus()){waiting=false;drawBoard();return;}
@@ -310,7 +324,7 @@ async function playHumanMove(from,to){
 
     const afterBot=await analyze(chess.fen());
     const botClass=classifyMove({move:botMove,pre:botBefore,post:afterBot,legalBefore:botLegal,afterFen:chess.fen(),priorHistory:priorHistory.concat(humanUci)});
-    historyRows.push({side:'Bot',san:botMove.san,name:botClass.name,symbol:botClass.symbol,loss:botClass.loss});
+    historyRows.push({side:'Bot',san:botMove.san,name:botClass.name,symbol:botClass.symbol,loss:botClass.loss,to:botMove.to,color:botMove.color,piece:botMove.piece});
     lastBotLoss=['Inaccuracy','Mistake','Blunder'].includes(botClass.name)?botClass.loss:0;
     currentAnalysis=afterBot;
     updateLatest(botClass,'Bot',afterBot.cp);renderHistory();drawBoard();
