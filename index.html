@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101114">
+<title>Chess Move Lab</title>
+<style>
+:root{color-scheme:dark;--bg:#101114;--panel:#181a20;--panel2:#1d2027;--line:#30333c;--text:#eeeae4;--muted:#9a9ca7;--accent:#b9a2ff;--light:#e8dfd1;--dark:#74836f;--red:#e77b7b;--green:#93c68f;--gold:#e4c47d}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 18% 0%,#282331 0,transparent 36%),var(--bg);color:var(--text);font:15px/1.45 Inter,Segoe UI,Arial,sans-serif;min-height:100vh}
+button,select{font:inherit}button{cursor:pointer}button:disabled,select:disabled{opacity:.55;cursor:not-allowed}
+.shell{max-width:1440px;margin:0 auto;padding:24px 24px 40px}.topbar{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:24px}.brand{display:flex;align-items:center;gap:13px}.brand-mark{width:42px;height:42px;border:1px solid #625579;border-radius:13px;display:grid;place-items:center;color:var(--accent);font:700 19px Georgia,serif;background:#211d2b}.eyebrow{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}h1{font-size:20px;letter-spacing:.02em;margin:1px 0 0}.engine-pill{display:flex;align-items:center;gap:9px;padding:8px 12px;border:1px solid var(--line);border-radius:99px;color:var(--muted);font-size:12px;background:#17191e}.dot{width:7px;height:7px;border-radius:50%;background:#c9a96f;box-shadow:0 0 10px #c9a96f88}.dot.ready{background:#87c58e;box-shadow:0 0 10px #87c58e88}.dot.error{background:#e77b7b;box-shadow:0 0 10px #e77b7b88}
+.layout{display:grid;grid-template-columns:minmax(320px,640px) minmax(320px,1fr);gap:22px;align-items:start}.leftcol,.rightcol{min-width:0}.board-card,.card{background:linear-gradient(145deg,#1b1d24,#17191f);border:1px solid var(--line);border-radius:17px;box-shadow:0 18px 45px #00000025}.board-card{padding:18px}.board-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:12px}.player{display:flex;align-items:center;gap:10px}.avatar{height:34px;width:34px;border-radius:50%;display:grid;place-items:center;background:#292d35;color:#ddd;font:700 16px Georgia,serif}.player strong{display:block;font-size:13px}.player small{display:block;color:var(--muted);font-size:11px}.turn{color:var(--accent);font-size:11px;letter-spacing:.12em;text-transform:uppercase}.board-wrap{width:100%;max-width:600px;margin:0 auto;position:relative;padding:0 0 17px 17px}.board{width:100%;aspect-ratio:1;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);border:1px solid #4a4b4c;overflow:hidden;border-radius:5px;box-shadow:0 12px 30px #0007}.square{border:0;border-radius:0;position:relative;display:grid;place-items:center;padding:0;min-width:0;min-height:0}.square.light{background:var(--light)}.square.dark{background:var(--dark)}.square.selected{box-shadow:inset 0 0 0 4px #b69aff;background-image:linear-gradient(#b69aff44,#b69aff44)}.square.last{background-image:linear-gradient(#f0dc8060,#f0dc8060)}.piece{font-family:"Segoe UI Symbol","DejaVu Sans",serif;font-size:clamp(28px,5.3vw,54px);line-height:1;user-select:none;filter:drop-shadow(0 1px 1px #0005)}.piece.white{color:#fffdf6;text-shadow:0 1px 2px #151515,1px 0 1px #333,-1px 0 1px #333}.piece.black{color:#24252a;text-shadow:0 1px 1px #eee6}.coord{position:absolute;font:700 10px/1 Arial,sans-serif;pointer-events:none;opacity:.78}.rank{left:4px;top:3px}.file{right:4px;bottom:3px}.light .coord{color:#65725e}.dark .coord{color:#f0e8d9}.target:after{content:"";width:23%;height:23%;border-radius:50%;background:#20252a65;position:absolute}.target.capture:after{width:78%;height:78%;background:transparent;border:4px solid #20252a65}.sq-label{position:absolute;inset:auto 0 0 0;text-align:center;font-size:10px;color:#0d0d0d;opacity:0;pointer-events:none}.board-footer{display:flex;justify-content:space-between;align-items:center;margin-top:3px;color:var(--muted);font-size:11px}.controls{display:flex;flex-wrap:wrap;gap:9px;margin-top:13px}.btn{border:1px solid var(--line);background:#242730;color:var(--text);border-radius:10px;padding:9px 13px;font-size:12px}.btn.primary{background:#7760a9;border-color:#9279c8;color:white}.btn:hover:not(:disabled){filter:brightness(1.13)}.select{border:1px solid var(--line);background:#242730;color:var(--text);border-radius:10px;padding:8px 10px;font-size:12px}.controls .spacer{flex:1}.statusline{margin:13px 0 0;padding:10px 12px;border:1px solid #34313e;background:#211e29;border-radius:10px;color:#c4b8dd;font-size:12px;min-height:40px}
+.rightcol{display:grid;gap:16px}.card{padding:17px}.card-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.card-title h2{margin:0;font-size:13px;letter-spacing:.12em;text-transform:uppercase}.muted{color:var(--muted)}.classification{display:grid;grid-template-columns:92px 1fr;gap:14px;align-items:center;min-height:110px}.class-symbol{width:86px;height:86px;display:grid;place-items:center;border:1px solid #56496c;border-radius:16px;background:#262130;color:var(--accent);font:700 35px Georgia,serif}.class-name{font-size:21px;font-weight:700;margin-bottom:3px}.class-desc{font-size:12px;color:#b7b6bf}.class-meta{font-size:11px;color:var(--muted);margin-top:8px}.eval-row{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--muted);margin:14px 0 7px}.eval-track{height:8px;background:#292c34;border-radius:99px;overflow:hidden}.eval-fill{height:100%;width:50%;background:linear-gradient(90deg,#8170a8,#c5b3e8);border-radius:99px;transition:width .25s}.move-list{display:grid;gap:6px;max-height:230px;overflow:auto;padding-right:3px}.move-item{display:grid;grid-template-columns:24px 1fr auto;align-items:center;gap:8px;padding:8px 9px;border:1px solid #2d3038;background:#1a1c22;border-radius:9px;font-size:12px}.move-item .n{color:#747783;font-variant-numeric:tabular-nums}.move-item .san{font-family:Consolas,monospace}.tag{min-width:34px;text-align:center;font:700 12px Consolas,monospace;padding:3px 6px;border-radius:6px;background:#292b34;color:#ddd}.tag.brilliant,.tag.great{color:#b4a0ff;background:#302843}.tag.blunder,.tag.mistake{color:#f09a91;background:#382426}.tag.best,.tag.excellent,.tag.good{color:#9ed29d;background:#233128}.tag.book{color:#ddc18d;background:#342f22}.tag.inaccuracy,.tag.miss{color:#e8c879;background:#393321}.tag.forced{color:#bfc3ca;background:#2c3038}.empty{padding:15px;text-align:center;border:1px dashed #383b45;border-radius:9px;color:#858995;font-size:12px}.reference{width:100%;height:auto;display:block;border-radius:10px;border:1px solid #353842;background:#fff}.legend{display:grid;grid-template-columns:1fr 1fr;gap:9px 14px}.legend-item{display:grid;grid-template-columns:34px 1fr;gap:8px;align-items:start;font-size:11px;color:#b7b8c0}.legend-code{font:700 12px Consolas,monospace;color:var(--accent);background:#292531;border:1px solid #3e374b;border-radius:6px;text-align:center;padding:4px 2px}.legend-item strong{display:block;color:#e8e5e0;font-size:12px;margin-bottom:1px}.note{font-size:11px;line-height:1.55;color:#8f929d;margin:12px 0 0}.footer{text-align:center;color:#696d78;font-size:10px;letter-spacing:.08em;margin-top:20px}
+@media(max-width:950px){.layout{grid-template-columns:1fr;max-width:680px;margin:auto}.rightcol{grid-template-columns:1fr 1fr}.rightcol .wide{grid-column:1/-1}}
+@media(max-width:600px){.shell{padding:14px 11px 28px}.topbar{margin-bottom:14px}.engine-pill{font-size:10px;padding:7px 9px}.board-card{padding:11px}.rightcol{grid-template-columns:1fr}.rightcol .wide{grid-column:auto}.class-symbol{width:72px;height:72px;font-size:29px}.classification{grid-template-columns:78px 1fr}.class-name{font-size:18px}.legend{grid-template-columns:1fr 1fr}.piece{font-size:clamp(27px,9vw,44px)}}
+
+.analysis-marker{position:absolute;top:3px;right:3px;z-index:5;min-width:17px;padding:3px 4px;border:1px solid #ffffff88;border-radius:5px;background:#17191f;color:#fff;text-align:center;font:700 11px/1.1 Consolas,monospace;pointer-events:none;box-shadow:0 2px 5px #0008}
+.analysis-marker.brilliant{background:#087f70}.analysis-marker.great{background:#397caa}.analysis-marker.tricky{background:#7655a8}.analysis-marker.best,.analysis-marker.excellent{background:#579b48}.analysis-marker.good{background:#66804c}.analysis-marker.blunder{background:#bd4444}.analysis-marker.mistake{background:#b96c37}.analysis-marker.inaccuracy,.analysis-marker.miss{background:#a98a24}.analysis-marker.book{background:#ac8058}.analysis-marker.forced{background:#59616d}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="topbar">
+    <div class="brand"><div class="brand-mark">M/L</div><div><div class="eyebrow">Chess analysis workspace</div><h1>Chess Move Lab</h1></div></div>
+    <div class="engine-pill"><span id="engineDot" class="dot"></span><span id="engineStatus">Connecting to cloud Stockfish...</span></div>
+  </header>
+  <main class="layout">
+    <section class="leftcol">
+      <div class="board-card">
+        <div class="board-head">
+          <div class="player"><div class="avatar">B</div><div><strong>Stockfish</strong><small>Black · cloud computer</small></div></div>
+          <span class="turn" id="turnLabel">Preparing</span>
+        </div>
+        <div class="board-wrap"><div id="board" class="board" aria-label="Chess board"></div></div>
+        <div class="board-footer"><span>YOU · WHITE</span><span id="moveCounter">Move 1</span></div>
+        <div class="controls">
+          <button class="btn primary" id="newGame">New game</button>
+          <button class="btn" id="undo">Undo turn</button>
+          <button class="btn" id="copyPgn">Copy PGN</button>
+          <span class="spacer"></span>
+          <select class="select" id="level" aria-label="Bot strength">
+            <option value="5">Bot · Casual</option>
+            <option value="10" selected>Bot · Club</option>
+            <option value="15">Bot · Strong</option>
+            <option value="20">Bot · Maximum</option>
+          </select>
+        </div>
+        <div class="statusline" id="status">Connecting to the cloud engine. The board will unlock when Stockfish is ready.</div>
+      </div>
+    </section>
+    <section class="rightcol">
+      <div class="card wide">
+        <div class="card-title"><h2>Latest move analysis</h2><span class="eyebrow" id="analysisSide">Waiting</span></div>
+        <div class="classification">
+          <div class="class-symbol" id="classSymbol">--</div>
+          <div><div class="class-name" id="className">No move yet</div><div class="class-desc" id="classDesc">Play a move to see its classification.</div><div class="class-meta" id="classMeta">Evaluation loss: -- EP</div></div>
+        </div>
+        <div class="eval-row"><span>Position evaluation</span><strong id="evalText">0.00</strong></div>
+        <div class="eval-track"><div class="eval-fill" id="evalFill"></div></div>
+      </div>
+      <div class="card wide">
+        <div class="card-title"><h2>Move history</h2><span class="eyebrow" id="moveTotal">0 moves</span></div>
+        <div class="move-list" id="moveList"><div class="empty">Your moves and the bot's replies will appear here.</div></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><h2>Reference graphic</h2><span class="eyebrow">Supplied image</span></div>
+        <img class="reference" alt="Chess move classification icons: Brilliant, Blunder, Book, Forced, Miss, Missed Win, Inaccuracy, Mistake, Good, Excellent, Best and Great" src="data:image/webp;base64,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" />
+        <p class="note">Your uploaded classification graphic is included here. The move labels below use text symbols, not emoji.</p>
+      </div>
+      <div class="card">
+        <div class="card-title"><h2>Move labels</h2><span class="eyebrow">ASCII symbols</span></div>
+        <div class="legend">
+          <div class="legend-item"><span class="legend-code">!!</span><span><strong>Brilliant</strong>Strong sacrifice, still sound.</span></div>
+          <div class="legend-item"><span class="legend-code">!</span><span><strong>Great</strong>Critical or only good move.</span></div>
+          <div class="legend-item"><span class="legend-code">!?</span><span><strong>Tricky</strong>Sound move with a difficult idea.</span></div>
+          <div class="legend-item"><span class="legend-code">-</span><span><strong>Forced</strong>Only legal move.</span></div>
+          <div class="legend-item"><span class="legend-code">*</span><span><strong>Best</strong>Engine's top choice.</span></div>
+          <div class="legend-item"><span class="legend-code">+</span><span><strong>Excellent</strong>0.00–0.02 EP lost.</span></div>
+          <div class="legend-item"><span class="legend-code">=</span><span><strong>Good</strong>0.02–0.05 EP lost.</span></div>
+          <div class="legend-item"><span class="legend-code">B</span><span><strong>Book</strong>Recognised opening line.</span></div>
+          <div class="legend-item"><span class="legend-code">?!</span><span><strong>Inaccuracy</strong>0.05–0.10 EP lost.</span></div>
+          <div class="legend-item"><span class="legend-code">?</span><span><strong>Mistake</strong>0.10–0.20 EP lost.</span></div>
+          <div class="legend-item"><span class="legend-code">??</span><span><strong>Blunder</strong>Major error, tactically punished.</span></div>
+          <div class="legend-item"><span class="legend-code">x</span><span><strong>Miss</strong>Gives back a large advantage.</span></div>
+        </div>
+        <p class="note">EP means evaluation points, shown in pawn units (100 centipawns = 1.00 EP). Classifications are engine-based estimates. Brilliant, Tricky, Book and Miss also use practical heuristics; they are not an official Chess.com rating.</p>
+      </div>
+    </section>
+  </main>
+  <div class="footer">CLOUD STOCKFISH ENGINE · NO ACCOUNT REQUIRED</div>
+</div>
+<script type="module">
+import { Chess } from 'https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm';
+
+const $ = (id) => document.getElementById(id);
+const PIECES = { w:{k:'♔',q:'♕',r:'♖',b:'♗',n:'♘',p:'♙'}, b:{k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'} };
+const DEPTH = 11;
+const VALUES = {p:1,n:3,b:3,r:5,q:9,k:100};
+const OPENING_LINES = [
+ ['e2e4','e7e5','g1f3','b8c6','f1b5','a7a6','b5a4','g8f6','e1g1','f8e7'],
+ ['e2e4','e7e5','g1f3','b8c6','f1c4','f8c5','c2c3','g8f6','d2d3'],
+ ['e2e4','c7c5','g1f3','d7d6','d2d4','c5d4','f3d4','g8f6'],
+ ['e2e4','e7e6','d2d4','d7d5','b1c3','g8f6'],
+ ['e2e4','c7c6','d2d4','d7d5','b1c3','d5e4','c3e4','c8f5'],
+ ['d2d4','d7d5','c2c4','e7e6','b1c3','g8f6','c1g5','f8e7'],
+ ['d2d4','d7d5','c1f4','g8f6','e2e3','e7e6','g1f3'],
+ ['c2c4','e7e5','b1c3','g8f6','g1f3','b8c6']
+];
+const LABELS = {
+ Brilliant:{symbol:'!!',desc:'A strong, sound sacrifice. This is a best-or-near-best move and the position remains playable.'},
+ Great:{symbol:'!',desc:'A critical move that significantly improves a difficult position or is the only strong choice.'},
+ Tricky:{symbol:'!?',desc:'A sound, challenging idea involving a tactical threat or sacrifice-like opportunity.'},
+ Forced:{symbol:'-',desc:'There was only one legal move in this position.'},
+ Best:{symbol:'*',desc:'The engine selected this exact move as its top choice.'},
+ Excellent:{symbol:'+',desc:"Very close to the engine's top choice: 0.00–0.02 EP lost."},
+ Good:{symbol:'=',desc:'A good move: 0.02–0.05 EP lost.'},
+ Book:{symbol:'B',desc:'This move matches one of the built-in recognised opening lines.'},
+ Inaccuracy:{symbol:'?!',desc:'A small but noticeable loss of evaluation: 0.05–0.10 EP.'},
+ Mistake:{symbol:'?',desc:'A significant loss of evaluation: 0.10–0.20 EP.'},
+ Blunder:{symbol:'??',desc:'A large error that allows a tactical material loss or checkmate.'},
+ Miss:{symbol:'x',desc:'A previous bot error created an opportunity, but this move gives back much of that advantage.'}
+};
+let chess = new Chess();
+let engine = null;
+let engineReady = false;
+let waiting = true;
+let selected = null;
+let targets = [];
+let lastMove = null;
+let currentAnalysis = null;
+let historyRows = [];
+let uciHistory = [];
+let lastBotLoss = 0;
+let lastEval = 0;
+
+function setStatus(message){ $('status').textContent = message; }
+function engineBadge(state, message){ $('engineStatus').textContent=message; $('engineDot').className='dot '+state; }
+function uciToMove(uci){
+  if(!uci || uci==='0000') return null;
+  return {from:uci.slice(0,2),to:uci.slice(2,4),...(uci.length>4?{promotion:uci[4]}:{})};
+}
+function moveToUci(move){ return move.from+move.to+(move.promotion||''); }
+function parseScore(line){
+  const cp=line.match(/\bscore cp (-?\d+)/);
+  if(cp) return Number(cp[1])/100;
+  const mate=line.match(/\bscore mate (-?\d+)/);
+  if(mate){ const n=Number(mate[1]); return Math.sign(n||1)*(9.5-Math.min(4,Math.abs(n)*0.1)); }
+  return null;
+}
+async function initEngine(){
+  try{
+    const response=await fetch('/api/status',{cache:'no-store'});
+    const status=await response.json().catch(()=>({}));
+    if(!response.ok||!status.ready) throw new Error(status.error||'Cloud engine is unavailable.');
+    engineReady=true;
+    engineBadge('ready','Cloud Stockfish ready');
+    startNewGame();
+  }catch(error){
+    engineReady=false;
+    engineBadge('error','Cloud engine offline');
+    waiting=true;
+    setStatus('Could not connect to the hosted Stockfish engine. Open the deployed website URL and try again. '+error.message);
+  }
+}
+async function analyze(fen){
+  const response=await fetch('/api/analyze',{
+    method:'POST',
+    headers:{'content-type':'application/json'},
+    cache:'no-store',
+    body:JSON.stringify({fen,depth:DEPTH,skill:Number($('level').value)})
+  });
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok) throw new Error(result.error||'Cloud engine analysis failed.');
+  if(typeof result.bestmove!=='string') throw new Error('The cloud engine returned an invalid response.');
+  return result;
+}
+function drawBoard(){
+  const boardEl=$('board'); boardEl.innerHTML='';
+  const board=chess.board();
+  for(let r=0;r<8;r++) for(let c=0;c<8;c++){
+    const square='abcdefgh'[c]+(8-r); const piece=board[r][c];
+    const el=document.createElement('button'); el.type='button'; el.className='square '+((r+c)%2===0?'light':'dark');
+    if(selected===square) el.classList.add('selected');
+    if(lastMove && (lastMove.from===square||lastMove.to===square)) el.classList.add('last');
+    const targetMove=targets.find(m=>m.to===square);
+    if(targetMove) {
+      el.classList.add('target');
+      if(targetMove.captured) el.classList.add('capture');
+    }
+    el.setAttribute('aria-label',square+(piece?' '+(piece.color==='w'?'white ':'black ')+piece.type:''));
+    if(piece){const span=document.createElement('span');span.className='piece '+(piece.color==='w'?'white':'black');span.textContent=PIECES[piece.color][piece.type];el.appendChild(span);}
+    const annotation=historyRows.slice().reverse().find(row=>row.to===square && row.color===piece?.color && row.piece===piece?.type);
+    if(annotation){
+      const badge=document.createElement('span');
+      badge.className='analysis-marker '+annotation.name.toLowerCase();
+      badge.textContent=annotation.symbol;
+      badge.title=annotation.name+' — '+annotation.loss.toFixed(2)+' EP lost';
+      el.appendChild(badge);
+    }
+    if(c===0){const rank=document.createElement('span');rank.className='coord rank';rank.textContent=8-r;el.appendChild(rank);}
+    if(r===7){const file=document.createElement('span');file.className='coord file';file.textContent='abcdefgh'[c];el.appendChild(file);}
+    el.addEventListener('click',()=>onSquareClick(square)); boardEl.appendChild(el);
+  }
+  $('moveCounter').textContent='Move '+chess.moveNumber();
+  $('turnLabel').textContent=waiting?'Analysing':(chess.isGameOver()?'Game over':'Your move');
+  $('turnLabel').style.color=waiting?'#c4b8dd':(chess.isGameOver()?'#e4c47d':'#b9a2ff');
+}
+function onSquareClick(square){
+  if(waiting||!engineReady||chess.isGameOver()) return;
+  const piece=chess.get(square);
+  if(selected){
+    const move=targets.find(m=>m.to===square);
+    if(move){playHumanMove(selected,square);return;}
+  }
+  if(piece&&piece.color==='w'){
+    selected=square; targets=chess.moves({square,verbose:true}); drawBoard();
+  }else{selected=null;targets=[];drawBoard();}
+}
+function isBookMove(playedUci){
+  return OPENING_LINES.some(line=>uciHistory.length<line.length && line.slice(0,uciHistory.length).every((m,i)=>m===uciHistory[i]) && line[uciHistory.length]===playedUci);
+}
+function pieceValue(type){return VALUES[type]||0;}
+function isSacrificeCandidate(move,afterFen){
+  if(!move || move.piece==='p'||move.piece==='k'||move.captured) return false;
+  try{
+    const after=new Chess(afterFen);
+    return after.moves({verbose:true}).some(reply=>reply.to===move.to && !!reply.captured);
+  }catch{return false;}
+}
+function isTacticallyPunished(afterFen,bestReply){
+  const parsed=uciToMove(bestReply); if(!parsed) return false;
+  try{
+    const position=new Chess(afterFen);
+    const reply=position.move(parsed);
+    if(!reply) return false;
+    return position.isCheckmate() || (reply.captured && pieceValue(reply.captured)>=3);
+  }catch{return false;}
+}
+function classifyMove({move,pre,post,legalBefore,afterFen,priorHistory,missedChance=0}){
+  const uci=moveToUci(move);
+  const loss=Math.max(0,pre.cp+post.cp);
+  const exactBest=uci===pre.bestmove;
+  const afterForMover=-post.cp;
+  const forced=legalBefore.length===1;
+  const book=OPENING_LINES.some(line=>priorHistory.length<line.length && line.slice(0,priorHistory.length).every((m,i)=>m===priorHistory[i]) && line[priorHistory.length]===uci);
+  const sacrifice=isSacrificeCandidate(move,afterFen);
+  const punished=isTacticallyPunished(afterFen,post.bestmove);
+  let name;
+  if(missedChance>=0.1 && loss>=Math.max(0.06,missedChance*0.5)) name='Miss';
+  else if(forced) name='Forced';
+  else if(book) name='Book';
+  else if(sacrifice && loss<=0.02 && pre.cp<2.0 && afterForMover>=-0.15) name='Brilliant';
+  else if(exactBest && ((pre.cp< -0.35 && afterForMover>=-0.05) || (pre.cp<=0.25 && afterForMover-pre.cp>=0.35))) name='Great';
+  else if(sacrifice && loss<=0.05) name='Tricky';
+  else if(exactBest && loss<=0.005) name='Best';
+  else if(loss<=0.02) name='Excellent';
+  else if(loss<=0.05) name='Good';
+  else if(loss<=0.10) name='Inaccuracy';
+  else if(loss<=0.20) name='Mistake';
+  else if(punished) name='Blunder';
+  else name='Mistake';
+  return {name,symbol:LABELS[name].symbol,desc:LABELS[name].desc,loss,afterEval:afterForMover};
+}
+function updateLatest(result,side,evalValue){
+  $('classSymbol').textContent=result.symbol;
+  $('className').textContent=result.name;
+  $('classDesc').textContent=result.desc;
+  $('classMeta').textContent='Evaluation loss: '+result.loss.toFixed(2)+' EP';
+  $('analysisSide').textContent=side+' move';
+  lastEval=evalValue;
+  $('evalText').textContent=(evalValue>=0?'+':'')+evalValue.toFixed(2)+' EP';
+  const pct=Math.max(4,Math.min(96,50+evalValue*7)); $('evalFill').style.width=pct+'%';
+}
+function renderHistory(){
+  const list=$('moveList'); list.innerHTML='';
+  $('moveTotal').textContent=historyRows.length+' moves';
+  if(!historyRows.length){list.innerHTML='<div class="empty">Your moves and the bot\'s replies will appear here.</div>';return;}
+  historyRows.slice().reverse().forEach((row,index)=>{
+    const el=document.createElement('div');el.className='move-item';
+    const n=document.createElement('span');n.className='n';n.textContent=historyRows.length-index+'.';
+    const san=document.createElement('span');san.className='san';san.textContent=(row.side==='You'?'You · ':'Bot · ')+row.san;
+    const tag=document.createElement('span');tag.className='tag '+row.name.toLowerCase();tag.textContent=row.symbol;tag.title=row.name+' — '+row.loss.toFixed(2)+' EP lost';
+    el.append(n,san,tag);list.appendChild(el);
+  });
+}
+function finishStatus(){
+  if(chess.isCheckmate()){setStatus(chess.turn()==='b'?'Checkmate. You win.':'Checkmate. Stockfish wins.');return true;}
+  if(chess.isDraw()){setStatus('Game drawn.');return true;}
+  return false;
+}
+function parseReply(position,uci){
+  const move=uciToMove(uci); if(!move) return null;
+  try{return position.move(move);}catch{return null;}
+}
+async function playHumanMove(from,to){
+  if(waiting||!currentAnalysis) return;
+  const before=currentAnalysis;
+  const legalBefore=chess.moves({verbose:true});
+  const priorHistory=uciHistory.slice();
+  let moved;
+  try{moved=chess.move({from,to,promotion:'q'});}catch{return;}
+  if(!moved){selected=null;targets=[];drawBoard();return;}
+  const humanUci=moveToUci(moved);
+  selected=null;targets=[];lastMove={from,to};waiting=true;drawBoard();
+  setStatus('Analysing your move...');
+  try{
+    const afterHuman=await analyze(chess.fen());
+    const humanClass=classifyMove({move:moved,pre:before,post:afterHuman,legalBefore,afterFen:chess.fen(),priorHistory,missedChance:lastBotLoss});
+    historyRows.push({side:'You',san:moved.san,name:humanClass.name,symbol:humanClass.symbol,loss:humanClass.loss,to:moved.to,color:moved.color,piece:moved.piece});
+    uciHistory.push(humanUci);
+    updateLatest(humanClass,'Your',humanClass.afterEval); renderHistory(); drawBoard();
+    if(finishStatus()){waiting=false;drawBoard();return;}
+
+    const botBefore=afterHuman;
+    const botLegal=chess.moves({verbose:true});
+    const botMove=parseReply(chess,botBefore.bestmove);
+    if(!botMove){waiting=false;currentAnalysis=afterHuman;setStatus('No legal bot move was returned.');drawBoard();return;}
+    const botUci=moveToUci(botMove);
+    lastMove={from:botMove.from,to:botMove.to};
+    uciHistory.push(botUci);
+    drawBoard();setStatus('Stockfish played '+botMove.san+'. Checking its move...');
+    if(finishStatus()){waiting=false;drawBoard();return;}
+
+    const afterBot=await analyze(chess.fen());
+    const botClass=classifyMove({move:botMove,pre:botBefore,post:afterBot,legalBefore:botLegal,afterFen:chess.fen(),priorHistory:priorHistory.concat(humanUci)});
+    historyRows.push({side:'Bot',san:botMove.san,name:botClass.name,symbol:botClass.symbol,loss:botClass.loss,to:botMove.to,color:botMove.color,piece:botMove.piece});
+    lastBotLoss=['Inaccuracy','Mistake','Blunder'].includes(botClass.name)?botClass.loss:0;
+    currentAnalysis=afterBot;
+    updateLatest(botClass,'Bot',afterBot.cp);renderHistory();drawBoard();
+    waiting=false;
+    setStatus('Your turn. Select a white piece, then choose a highlighted square.');
+    drawBoard();
+  }catch(error){
+    waiting=false;setStatus('Analysis error: '+error.message+'. Check the cloud connection and try again.');engineBadge('error','Analysis error');drawBoard();
+  }
+}
+async function startNewGame(){
+  if(!engineReady) return;
+  waiting=true;chess.reset();selected=null;targets=[];lastMove=null;currentAnalysis=null;historyRows=[];uciHistory=[];lastBotLoss=0;
+  $('classSymbol').textContent='--';$('className').textContent='No move yet';$('classDesc').textContent='Play a move to see its classification.';$('classMeta').textContent='Evaluation loss: -- EP';$('analysisSide').textContent='Waiting';$('evalText').textContent='0.00';$('evalFill').style.width='50%';
+  renderHistory();drawBoard();setStatus('Preparing the starting position...');
+  try{currentAnalysis=await analyze(chess.fen());waiting=false;setStatus('Your turn. Select a white piece, then choose a highlighted square.');drawBoard();}
+  catch(error){setStatus('Could not analyse the starting position: '+error.message);engineBadge('error','Analysis error');}
+}
+async function undoTurn(){
+  if(waiting||!engineReady||historyRows.length<2) return;
+  waiting=true;setStatus('Undoing the last turn...');
+  // Rebuild the game from the recorded SAN sequence, excluding the last player/bot pair.
+  const removeCount=Math.min(2,historyRows.length);
+  const keep=historyRows.slice(0,-removeCount);
+  const newGame=new Chess();
+  const newHistory=[];
+  for(const row of keep){try{const m=newGame.move(row.san);newHistory.push(row);}catch{break;}}
+  chess=newGame;historyRows=newHistory;uciHistory=chess.history({verbose:true}).map(moveToUci);lastMove=null;selected=null;targets=[];lastBotLoss=0;
+  try{currentAnalysis=await analyze(chess.fen());waiting=false;renderHistory();drawBoard();setStatus('Turn undone. Your move.');}
+  catch(error){waiting=false;setStatus('Could not restore analysis: '+error.message);}
+}
+$('newGame').addEventListener('click',()=>{if(!waiting)startNewGame();});
+$('undo').addEventListener('click',undoTurn);
+$('level').addEventListener('change',()=>{if(engineReady&&!waiting)setStatus('Bot strength updated. The next move will use the new level.');});
+$('copyPgn').addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText(chess.pgn());setStatus('PGN copied to clipboard.');}
+  catch{setStatus('Clipboard access is unavailable in this browser context.');}
+});
+renderHistory();drawBoard();initEngine();
+</script>
+</body>
+</html>
