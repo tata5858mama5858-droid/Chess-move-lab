@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: chess-move-lab
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/status
+    autoDeployTrigger: commit
