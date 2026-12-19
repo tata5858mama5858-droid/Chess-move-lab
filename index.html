@@ -181,7 +181,12 @@ function drawBoard(){
     if(selected===square) el.classList.add('selected');
     if(lastMove && (lastMove.from===square||lastMove.to===square)) el.classList.add('last');
     const targetMove=targets.find(m=>m.to===square);
-    if(targetMove) el.classList.add('target',targetMove.captured?'capture':'');
+    if(targetMove) {
+  el.classList.add('target');
+  if(targetMove.captured) {
+    el.classList.add('capture');
+  }
+}
     el.setAttribute('aria-label',square+(piece?' '+(piece.color==='w'?'white ':'black ')+piece.type:''));
     if(piece){const span=document.createElement('span');span.className='piece '+(piece.color==='w'?'white':'black');span.textContent=PIECES[piece.color][piece.type];el.appendChild(span);}
     if(c===0){const rank=document.createElement('span');rank.className='coord rank';rank.textContent=8-r;el.appendChild(rank);}
